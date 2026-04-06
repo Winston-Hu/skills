@@ -33,6 +33,7 @@
         "./skills/doc-coauthoring",
         "./skills/frontend-design",
         "./skills/internal-comms",
+        "./skills/jupyter-comment-string-translator",
         "./skills/mcp-builder",
         "./skills/skill-creator",
         "./skills/slack-gif-creator",
