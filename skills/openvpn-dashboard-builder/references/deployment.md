@@ -64,6 +64,7 @@ VPN-only plain HTTP on an IP address is acceptable for debugging, but not a stab
 - app serving on `127.0.0.1:3000`
 - Caddy or Nginx on `443`
 - a real hostname such as `vpndashboard.example.com`
+- VPN-internal DNS override so the hostname resolves to the VPN IP for connected clients
 - host firewall allowing:
   - `80/tcp` for ACME validation
   - `443/tcp` only from the VPN subnet
@@ -78,6 +79,22 @@ If using Caddy + ACME:
 
 Successful issuance should be confirmed in logs with a message equivalent to:
 - `certificate obtained successfully`
+
+### Internal DNS pattern
+
+If the site must stay VPN-only while keeping a real hostname and valid public certificate:
+- public DNS should still resolve the hostname to the public IP
+- VPN clients should receive an internal DNS server from OpenVPN
+- that internal DNS server should override the hostname to the VPN IP, e.g. `10.188.0.1`
+
+This avoids per-device `hosts` file edits and is the correct long-term enterprise shape.
+
+### Next.js standalone note
+
+If the app is started from `.next/standalone/server.js`, verify that static assets are available under:
+- `.next/standalone/.next/static`
+
+If they are missing, browsers will show bare HTML, JS/CSS requests under `/_next/static/...` will 404, and login flows may appear broken even when authentication is working.
 
 ## Permissions
 

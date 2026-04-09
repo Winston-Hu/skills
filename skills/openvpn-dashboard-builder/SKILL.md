@@ -157,9 +157,16 @@ For real multi-browser use, prefer:
 - HTTPS
 - a real domain
 - reverse proxy via Caddy or Nginx
+- VPN-internal DNS override for the dashboard hostname
 
 Do not assume `http://10.188.0.1:3000` is a sufficient long-term deployment shape.
 It is acceptable for short debugging, but browsers like Safari may behave inconsistently with HTTP + IP + cookie sessions.
+
+If the hostname should remain VPN-only, prefer:
+- public DNS for certificate issuance
+- internal DNS override over the VPN so the same hostname resolves to the VPN address for connected clients
+
+Do not default to per-device `hosts` file edits if the user wants a professional long-term deployment.
 
 ## Execution Style
 
@@ -203,6 +210,7 @@ Before claiming completion:
 - if HTTPS is used, verify certificate issuance succeeds against the real hostname
 - verify at least one browser path on HTTPS, not only HTTP-over-VPN-IP
 - verify the documented firewall model still permits ACME on `80/tcp` while restricting application access on `443/tcp`
+- if deploying from Next.js standalone output, verify `/_next/static/...` actually returns `200`; if not, the standalone package is missing copied static assets
 
 ## References
 
