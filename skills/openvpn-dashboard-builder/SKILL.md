@@ -135,6 +135,10 @@ Every mutating action should:
 - Allow later override through environment variables
 - Add confirmation UI for revoke/disconnect actions
 - Avoid writing shell commands through unsafe interpolation; escape arguments defensively
+- Treat OpenVPN filesystem permissions as part of the product:
+  - the dashboard process may need read access to `status.log`, `issued/*.crt`, and `ccd/`
+  - the OpenVPN daemon itself must be able to read `ccd/*`; if `ifconfig-push` appears ignored, check filesystem permissions before changing routing logic
+- If host firewall rules are used for VPN-only access, make the deployment include persistence (`iptables-persistent` / `netfilter-persistent` or equivalent), otherwise a reboot may silently remove access restrictions
 
 ## Deployment Shape
 
@@ -148,6 +152,14 @@ Support:
 - optional reverse proxy
 
 Read [references/deployment.md](references/deployment.md) when implementing deployment files.
+
+For real multi-browser use, prefer:
+- HTTPS
+- a real domain
+- reverse proxy via Caddy or Nginx
+
+Do not assume `http://10.188.0.1:3000` is a sufficient long-term deployment shape.
+It is acceptable for short debugging, but browsers like Safari may behave inconsistently with HTTP + IP + cookie sessions.
 
 ## Execution Style
 
@@ -188,6 +200,9 @@ Before claiming completion:
 - verify `.ovpn` download works
 - verify revoke/disconnect actions are confirmed and logged
 - verify production start instructions are accurate
+- if HTTPS is used, verify certificate issuance succeeds against the real hostname
+- verify at least one browser path on HTTPS, not only HTTP-over-VPN-IP
+- verify the documented firewall model still permits ACME on `80/tcp` while restricting application access on `443/tcp`
 
 ## References
 

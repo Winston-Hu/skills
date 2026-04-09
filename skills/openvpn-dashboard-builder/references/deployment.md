@@ -51,6 +51,34 @@ If exposing over HTTP(S), support a reverse proxy in front of the app.
 
 Keep the app independent of the proxy choice. Nginx or Caddy are both fine.
 
+For this product shape, prefer:
+- app bound to localhost or otherwise shielded from public access
+- reverse proxy on `80/443`
+- HTTPS for normal use
+
+VPN-only plain HTTP on an IP address is acceptable for debugging, but not a stable long-term target for browser compatibility.
+
+### Recommended real deployment pattern
+
+- dashboard app running under systemd
+- app serving on `127.0.0.1:3000`
+- Caddy or Nginx on `443`
+- a real hostname such as `vpndashboard.example.com`
+- host firewall allowing:
+  - `80/tcp` for ACME validation
+  - `443/tcp` only from the VPN subnet
+  - `3000/tcp` only from localhost
+
+### Caddy-specific note
+
+If using Caddy + ACME:
+- make sure DNS already resolves to the EC2/public IP
+- make sure the cloud firewall/security group allows `80/tcp` and `443/tcp`
+- make sure host firewall rules do not block ACME validation on `80/tcp`
+
+Successful issuance should be confirmed in logs with a message equivalent to:
+- `certificate obtained successfully`
+
 ## Permissions
 
 The dashboard process will need access to:
@@ -60,6 +88,16 @@ The dashboard process will need access to:
 - privileged management commands
 
 Design carefully so privileged operations are explicit and auditable.
+
+Operationally important details:
+- the dashboard process user often cannot read OpenVPN paths by default
+- `issued/*.crt` may need to be readable for certificate expiry display
+- `ccd/*` must be readable by the OpenVPN daemon itself, not just the dashboard process
+- if the OpenVPN daemon runs as `nobody:nogroup`, unreadable `ccd/*` will cause `ifconfig-push` to be ignored and clients will fall back to pool-assigned addresses
+
+If firewall rules are added for VPN-only access, persist them:
+- `iptables-persistent` / `netfilter-persistent` on Ubuntu is a straightforward option
+- document that rules must be saved after changes
 
 ## Release checklist
 
